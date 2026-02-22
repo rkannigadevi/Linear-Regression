@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Simple Linear Regression - Step by Step</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Learn Simple Linear Regression</h1>
+            <p class="subtitle">A visual and interactive guide to understanding the "Line of Best Fit"</p>
+        </header>
+
+        <main class="main-layout">
+            <!-- Left Panel: Controls & Data -->
+            <section class="panel controls-panel">
+                <div class="card basic-card">
+                    <h2>1. Data Input</h2>
+                    <p class="instruction">Enter X (Independent) and Y (Dependent) values, or load sample data.</p>
+                    
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <label for="input-x">X Value</label>
+                            <input type="number" id="input-x" placeholder="e.g. 5" step="any">
+                        </div>
+                        <div class="input-wrapper">
+                            <label for="input-y">Y Value</label>
+                            <input type="number" id="input-y" placeholder="e.g. 10" step="any">
+                        </div>
+                        <button id="btn-add" class="btn btn-primary">Add Point</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="btn-sample" class="btn btn-secondary">Load Sample Data</button>
+                        <button id="btn-reset" class="btn btn-danger">Reset / Clear</button>
+                    </div>
+
+                    <div class="data-preview">
+                        <h3>Current Dataset <span id="data-count">(0 points)</span></h3>
+                        <div class="table-container">
+                            <table id="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>X</th>
+                                        <th>Y</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Rows added dynamically -->
+                                    <tr class="empty-state"><td colspan="3">No data points added yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card basic-card prediction-card">
+                    <h2>4. Prediction Module</h2>
+                    <p class="instruction">Enter an X value to predict Y using the calculated model.</p>
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <label for="pred-x">Test X</label>
+                            <input type="number" id="pred-x" placeholder="Enter X" step="any">
+                        </div>
+                        <button id="btn-predict" class="btn btn-accent">Predict Y</button>
+                    </div>
+                    <div id="prediction-result" class="result-box hidden">
+                        <span class="label">Predicted Y:</span>
+                        <span class="value" id="pred-y-val">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Visualization & Explanation -->
+            <section class="panel visuals-layout">
+                <!-- Chart Area -->
+                <div class="card chart-card">
+                    <h2>2. Visualization</h2>
+                    <div class="chart-container">
+                        <canvas id="regressionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Explanation Area -->
+                <div class="card explanation-card">
+                    <h2>3. Step-by-Step Calculation</h2>
+                    <div class="steps-container">
+                        
+                        <!-- Step 1: Means -->
+                        <div class="step-item">
+                            <h3>Step 1: Calculate Means</h3>
+                            <p>Find the average of X values ($\bar{x}$) and Y values ($\bar{y}$).</p>
+                            <div class="math-display">
+                                <div class="formula-line">
+                                    <span class="symbol">x̄</span> = <span class="calc" id="calc-mean-x">Σx / n</span>
+                                </div>
+                                <div class="formula-line">
+                                    <span class="symbol">ȳ</span> = <span class="calc" id="calc-mean-y">Σy / n</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Slope -->
+                        <div class="step-item">
+                            <h3>Step 2: Calculate Slope (m)</h3>
+                            <p>The slope represents how much Y changes for a unit change in X.</p>
+                            <div class="math-display complex">
+                                <span class="symbol">m</span> = 
+                                <div class="fraction">
+                                    <span class="numerator">Σ(x - x̄)(y - ȳ)</span>
+                                    <span class="denominator">Σ(x - x̄)²</span>
+                                </div>
+                                = <span class="highlight-value" id="calc-slope">--</span>
+                            </div>
+                            <div class="details-toggle">
+                                <small>Numerator (Covariance): <span id="val-numerator">--</span></small>
+                                <small>Denominator (Variance): <span id="val-denominator">--</span></small>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Intercept -->
+                        <div class="step-item">
+                            <h3>Step 3: Calculate Y-Intercept (b)</h3>
+                            <p>The point where the regression line crosses the Y-axis.</p>
+                            <div class="math-display">
+                                <span class="symbol">b</span> = ȳ - m * x̄ = <span class="highlight-value" id="calc-intercept">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Final Equation -->
+                        <div class="step-item highlight-step">
+                            <h3>Step 4: The Regression Equation</h3>
+                            <div class="math-display large">
+                                y = <span id="final-m">m</span>x + <span id="final-b">b</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="metrics-container">
+                        <h3>Model Accuracy (Error Metrics)</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-box">
+                                <span class="metric-label" title="Mean Absolute Error">MAE</span>
+                                <span class="metric-value" id="metric-mae">--</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label" title="Mean Squared Error">MSE</span>
+                                <span class="metric-value" id="metric-mse">--</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label" title="Root Mean Squared Error">RMSE</span>
+                                <span class="metric-value" id="metric-rmse">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Generated for Educational Purposes | Learn Simple Linear Regression</p>
+        </footer>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
